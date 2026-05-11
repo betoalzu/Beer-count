@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beer Count</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ["Changa", "Verdana", "sans-serif"],
+            body: ["Space Grotesk", "Trebuchet MS", "sans-serif"]
+          },
+          colors: {
+            amberbeer: {
+              50: "#fff8ec",
+              100: "#fdf3dc",
+              200: "#f6e8c7",
+              500: "#e07a21",
+              700: "#b34700",
+              900: "#2a1d0f"
+            }
+          },
+          boxShadow: {
+            beer: "0 16px 40px rgba(117, 68, 26, 0.18)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-amberbeer-200 via-[#f2ddb1] to-[#f0ce91] px-4 py-4 font-body text-amberbeer-900 sm:px-6">
+  <div aria-hidden="true" class="pointer-events-none fixed -left-16 top-1/2 -z-10 h-64 w-64 -translate-y-1/2 rounded-full bg-[#ffe2a2]/60 blur-sm"></div>
+  <div aria-hidden="true" class="pointer-events-none fixed -right-20 top-8 -z-10 h-72 w-72 rounded-full bg-[#b24a00]/20 blur-sm"></div>
+
+  <header class="mx-auto mb-4 max-w-6xl text-center">
+    <h1 class="font-heading text-4xl font-bold tracking-wide sm:text-5xl">Beer Count</h1>
+    <p class="mt-1 text-sm text-amberbeer-900/75 sm:text-base">Tu tracker personal de cervezas por meses y anos.</p>
+  </header>
+
+  <nav class="mx-auto mb-4 grid max-w-6xl grid-cols-2 gap-2" aria-label="Secciones principales">
+    <button
+      class="tab-button rounded-full border border-amberbeer-900/15 bg-amberbeer-100 px-4 py-3 font-heading text-base transition active:scale-[0.99]"
+      data-view="registro"
+      aria-selected="true"
+      type="button"
+    >
+      Registro
+    </button>
+    <button
+      class="tab-button rounded-full border border-amberbeer-900/15 bg-amberbeer-100 px-4 py-3 font-heading text-base transition active:scale-[0.99]"
+      data-view="dashboard"
+      aria-selected="false"
+      type="button"
+    >
+      Dashboard
+    </button>
+  </nav>
+
+  <main class="mx-auto max-w-6xl pb-8">
+    <section id="view-registro" class="view space-y-4" aria-labelledby="registro-title">
+      <h2 id="registro-title" class="font-heading text-2xl tracking-wide">Registrar cerveza</h2>
+
+      <form id="beer-form" class="rounded-2xl border border-amberbeer-900/15 bg-white/75 p-4 shadow-beer backdrop-blur-md sm:p-5">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label class="grid gap-1 text-sm font-semibold">
+            Fecha
+            <input id="date" name="date" type="date" required class="rounded-xl border border-amberbeer-900/20 bg-white px-3 py-2" />
+          </label>
+
+          <label class="grid gap-1 text-sm font-semibold">
+            Marca
+            <select id="brand" name="brand" required class="rounded-xl border border-amberbeer-900/20 bg-white px-3 py-2">
+              <option value="">Selecciona una marca</option>
+              <option value="Cruzcampo">Cruzcampo</option>
+              <option value="Aguila dorada">Aguila dorada</option>
+              <option value="Aguila sin Filtrar">Aguila sin Filtrar</option>
+              <option value="Victoria Malaga">Victoria Malaga</option>
+            </select>
+          </label>
+
+          <label class="grid gap-1 text-sm font-semibold">
+            Formato
+            <select id="size" name="size" required class="rounded-xl border border-amberbeer-900/20 bg-white px-3 py-2">
+              <option value="">Selecciona formato</option>
+              <option value="222">222 ml</option>
+              <option value="333">333 ml</option>
+              <option value="500">500 ml</option>
+              <option value="1000">1 L</option>
+            </select>
+          </label>
+
+          <label class="grid gap-1 text-sm font-semibold">
+            Unidades
+            <input id="units" name="units" type="number" min="1" step="1" value="1" required class="rounded-xl border border-amberbeer-900/20 bg-white px-3 py-2" />
+          </label>
+        </div>
+
+        <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <button type="submit" class="rounded-xl bg-gradient-to-r from-[#d76615] to-[#f5a63e] px-4 py-2.5 font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.99]">
+            Guardar consumo
+          </button>
+          <button id="repeat-last" type="button" class="rounded-xl bg-amberbeer-900/10 px-4 py-2.5 font-semibold transition hover:bg-amberbeer-900/15 disabled:cursor-not-allowed disabled:opacity-55">
+            Repetir ultimo registro
+          </button>
+        </div>
+      </form>
+
+      <section class="rounded-2xl border border-amberbeer-900/15 bg-white/75 p-4 shadow-beer backdrop-blur-md sm:p-5" aria-labelledby="history-title">
+        <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h3 id="history-title" class="font-heading text-xl">Consumos recientes</h3>
+          <button id="clear-all" class="rounded-xl bg-amberbeer-900/10 px-4 py-2.5 font-semibold transition hover:bg-amberbeer-900/15" type="button">Borrar todo</button>
+        </div>
+
+        <p id="empty-state" class="text-sm">Todavia no hay registros.</p>
+
+        <div class="overflow-x-auto">
+          <table id="history-table" hidden class="min-w-[760px] w-full border-collapse text-sm">
+            <thead>
+              <tr>
+                <th class="border-b border-amberbeer-900/15 px-2 py-2 text-left">Fecha</th>
+                <th class="border-b border-amberbeer-900/15 px-2 py-2 text-left">Marca</th>
+                <th class="border-b border-amberbeer-900/15 px-2 py-2 text-left">Formato</th>
+                <th class="border-b border-amberbeer-900/15 px-2 py-2 text-left">Unidades</th>
+                <th class="border-b border-amberbeer-900/15 px-2 py-2 text-left">Total ml</th>
+                <th class="border-b border-amberbeer-900/15 px-2 py-2 text-left">Accion</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-dashboard" class="view hidden space-y-4" aria-labelledby="dashboard-title">
+      <h2 id="dashboard-title" class="font-heading text-2xl tracking-wide">Dashboard</h2>
+
+      <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <article class="rounded-2xl border border-amberbeer-900/15 bg-white/75 p-4 shadow-beer backdrop-blur-md">
+          <p class="text-amberbeer-900/75">Mes actual</p>
+          <strong id="kpi-month" class="mt-1 block font-heading text-3xl">0</strong>
+          <small id="kpi-month-detail" class="text-amberbeer-900/75">0 litros / 0 unidades</small>
+        </article>
+        <article class="rounded-2xl border border-amberbeer-900/15 bg-white/75 p-4 shadow-beer backdrop-blur-md">
+          <p class="text-amberbeer-900/75">Anio actual</p>
+          <strong id="kpi-year" class="mt-1 block font-heading text-3xl">0</strong>
+          <small id="kpi-year-detail" class="text-amberbeer-900/75">0 litros / 0 unidades</small>
+        </article>
+      </section>
+
+      <section class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <article class="rounded-2xl border border-amberbeer-900/15 bg-white/75 p-4 shadow-beer backdrop-blur-md">
+          <h3 class="mb-3 font-heading text-xl">Consumo por mes (anio actual)</h3>
+          <div class="relative h-[185px] sm:h-[210px] lg:h-[230px]">
+            <canvas id="chart-months" aria-label="Grafico de consumo mensual" role="img" class="block h-full w-full"></canvas>
+          </div>
+        </article>
+        <article class="rounded-2xl border border-amberbeer-900/15 bg-white/75 p-4 shadow-beer backdrop-blur-md">
+          <h3 class="mb-3 font-heading text-xl">Marcas que mas bebes</h3>
+          <div class="relative h-[185px] sm:h-[210px] lg:h-[230px]">
+            <canvas id="chart-brands" aria-label="Grafico de marcas" role="img" class="block h-full w-full"></canvas>
+          </div>
+        </article>
+        <article class="rounded-2xl border border-amberbeer-900/15 bg-white/75 p-4 shadow-beer backdrop-blur-md lg:col-span-2">
+          <h3 class="mb-3 font-heading text-xl">Consumo por dia de la semana</h3>
+          <div class="relative h-[185px] sm:h-[210px] lg:h-[230px]">
+            <canvas id="chart-weekday" aria-label="Grafico por dias de semana" role="img" class="block h-full w-full"></canvas>
+          </div>
+        </article>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
